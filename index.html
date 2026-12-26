@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<title>Test</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e1014; color: #e4e6e8; font: 300 16px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; }
+  main { box-sizing: border-box; width: min(33rem, calc(100vw - 2rem)); padding: 2rem 2.25rem; background: #15181f; border: 2px solid #e2725b; border-radius: 8px; }
+  p { margin: 0 0 1.5rem; } a { display: block; padding: .5rem 0; color: #fff; text-decoration: none; } a:hover, a:focus-visible { color: #e2725b; } small { color: #9aa0a6; font-size: .875rem; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <p id="stand">Even laden...</p>
+  <div id="keuze" hidden>
+    <a href="hub/index.html?update">[ alles, vanaf de update ]</a>
+    <a href="hub/index.html?brief">[ alleen de brief en de film ]</a>
+    <p style="margin:1.25rem 0 0"><small>Zet je geluid aan. Deze link is alleen voor jou: wie hem heeft, kan alles zien.</small></p>
+  </div>
+</main>
+<script>
+(async () => {
+  const stand = document.getElementById("stand"), zeg = t => { stand.textContent = t; };
+  try {
+    if (!("serviceWorker" in navigator)) return zeg("Deze browser kan de testversie niet openen. Probeer Chrome of Edge, niet in een privévenster.");
+    const d = await new Promise((ja, nee) => { const v = indexedDB.open("testpagina-astra", 1); v.onupgradeneeded = () => v.result.createObjectStore("s"); v.onsuccess = () => ja(v.result); v.onerror = () => nee(v.error); });
+    const h = location.hash.slice(1);
+    if (h) {
+      const k = Uint8Array.from(atob(h.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+      await new Promise((ja, nee) => { const t = d.transaction("s", "readwrite"); t.objectStore("s").put(k, "k"); t.oncomplete = ja; t.onerror = () => nee(t.error); });
+    }
+    d.close();
+    await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }); await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise(ja => { navigator.serviceWorker.addEventListener("controllerchange", ja, { once: true }); setTimeout(ja, 4000); });
+    const r = await fetch("hub/ok");
+    if (!r.ok || await r.text() !== "ok") return zeg("Deze link klopt niet of is niet compleet. Kopieer de hele link, ook het stuk achter het #.");
+    zeg("Testversie van de Hub, 2027."); document.getElementById("keuze").hidden = false;
+  } catch (_) { zeg("Het laden lukt niet. Ververs de pagina of open de hele link opnieuw."); }
+})();
+addEventListener("hashchange", () => location.reload());
+</script>
+</body>
+</html>

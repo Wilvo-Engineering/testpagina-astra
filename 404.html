@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Test</title></head>
+<body style="font:18px system-ui;margin:3rem">
+<p id="t">Deze pagina bestaat niet.</p>
+<script>
+// Na Ctrl+F5 slaat de browser de ontsleuteling over; gewoon opnieuw laden is dan genoeg.
+navigator.serviceWorker?.getRegistration().then(r => { const k = "test-opnieuw", n = +(sessionStorage.getItem(k) || 0); if (r?.active && Date.now() - n > 5000) { sessionStorage.setItem(k, Date.now()); location.reload(); } });
+</script>
+</body></html>
